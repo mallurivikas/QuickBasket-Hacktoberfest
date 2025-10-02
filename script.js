@@ -68,7 +68,7 @@ function addToCart(name, price, image) {
     document.querySelector('.cart-count').textContent = cartCount;
     
     // Show toast notification
-    showToast(`${name} added to cart!`);
+    showSuccessToast(`${name} added to cart!`);
 }
 
 function updateCartDisplay() {
@@ -163,7 +163,7 @@ function changeQuantity(name, change) {
 
 function showPaymentSection() {
     if (cart.length === 0) {
-        showToast('Your cart is empty!');
+        showWarningToast('Your cart is empty!');
         return;
     }
     
@@ -270,17 +270,114 @@ function showCouponMessage(message, type) {
     }, 3000);
 }
 
-function showToast(message) {
+let toastTimeout;
+let toastProgressInterval;
+
+function showToast(message, type = 'success', duration = 4000) {
     const toast = document.getElementById('toast');
     const toastMessage = document.getElementById('toastMessage');
-    
+    const toastIcon = toast.querySelector('i');
+    const progressBar = document.getElementById('toastProgressBar');
+
+    // Clear any existing timeout and progress interval
+    if (toastTimeout) {
+        clearTimeout(toastTimeout);
+    }
+    if (toastProgressInterval) {
+        clearInterval(toastProgressInterval);
+    }
+
+    // Remove existing classes and hide states
+    toast.classList.remove('show', 'hide', 'success', 'error', 'warning', 'info');
+
+    // Reset progress bar
+    progressBar.style.transform = 'scaleX(1)';
+    progressBar.style.transition = 'none';
+
+    // Set message content
     toastMessage.textContent = message;
-    toast.classList.add('show');
-    
-    // Hide toast after 3 seconds
+
+    // Set toast type and icon
+    toast.classList.add(type);
+
+    // Update icon based on type
+    switch (type) {
+        case 'success':
+            toastIcon.className = 'fas fa-check-circle';
+            break;
+        case 'error':
+            toastIcon.className = 'fas fa-exclamation-circle';
+            break;
+        case 'warning':
+            toastIcon.className = 'fas fa-exclamation-triangle';
+            break;
+        case 'info':
+            toastIcon.className = 'fas fa-info-circle';
+            break;
+        default:
+            toastIcon.className = 'fas fa-check-circle';
+    }
+
+    // Show toast with animation
     setTimeout(() => {
-        toast.classList.remove('show');
-    }, 3000);
+        toast.classList.add('show');
+
+        // Start progress bar animation
+        setTimeout(() => {
+            progressBar.style.transition = `transform ${duration}ms linear`;
+            progressBar.style.transform = 'scaleX(0)';
+        }, 100);
+    }, 10);
+
+    // Auto-hide toast after specified duration
+    toastTimeout = setTimeout(() => {
+        hideToast();
+    }, duration);
+}
+
+function hideToast() {
+    const toast = document.getElementById('toast');
+    const progressBar = document.getElementById('toastProgressBar');
+
+    // Clear timeout and progress interval if manually closing
+    if (toastTimeout) {
+        clearTimeout(toastTimeout);
+    }
+    if (toastProgressInterval) {
+        clearInterval(toastProgressInterval);
+    }
+
+    // Stop progress bar animation
+    progressBar.style.transition = 'none';
+    progressBar.style.transform = 'scaleX(0)';
+
+    // Add hide animation
+    toast.classList.add('hide');
+    toast.classList.remove('show');
+
+    // Remove hide class after animation completes
+    setTimeout(() => {
+        toast.classList.remove('hide');
+        // Reset progress bar for next toast
+        progressBar.style.transform = 'scaleX(1)';
+    }, 400);
+}
+
+// Enhanced toast notifications for different scenarios
+function showSuccessToast(message, duration = 4000) {
+    showToast(message, 'success', duration);
+}
+
+function showErrorToast(message, duration = 5000) {
+    showToast(message, 'error', duration);
+}
+
+function showWarningToast(message, duration = 4500) {
+    showToast(message, 'warning', duration);
+}
+
+function showInfoToast(message, duration = 4000) {
+    showToast(message, 'info', duration);
 }
 
 function openUserModal() {
@@ -322,7 +419,7 @@ function placeOrder() {
     // Check if payment method is selected
     const selectedPayment = document.querySelector('.payment-option.selected');
     if (!selectedPayment) {
-        showToast('Please select a payment method');
+        showErrorToast('Please select a payment method');
         return;
     }
     
@@ -355,14 +452,16 @@ window.onclick = function(event) {
 };
 
 // Form submission handlers
-document.getElementById('loginForm').addEventListener('submit', function(e) {
-    e.preventDefault();
-    showToast('Login successful!');
-    document.getElementById('userModal').style.display = 'none';
-});
+document.addEventListener('DOMContentLoaded', function() {
+    document.getElementById('loginForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        showSuccessToast('Login successful!');
+        document.getElementById('userModal').style.display = 'none';
+    });
 
-document.getElementById('signupForm').addEventListener('submit', function(e) {
-    e.preventDefault();
-    showToast('Account created successfully!');
-    document.getElementById('userModal').style.display = 'none';
+    document.getElementById('signupForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        showSuccessToast('Account created successfully!');
+        document.getElementById('userModal').style.display = 'none';
+    });
 });

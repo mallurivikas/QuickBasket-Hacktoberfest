@@ -425,7 +425,15 @@
     <!-- Toast Notification -->
     <div class="toast" id="toast">
         <i class="fas fa-check-circle"></i>
-        <span id="toastMessage">Item added to cart!</span>
+        <span class="toast-message" id="toastMessage">Item added to cart!</span>
+        <button
+            class="toast-close"
+            onclick="hideToast()"
+            aria-label="Close notification"
+        >
+            <i class="fas fa-times"></i>
+        </button>
+        <div class="toast-progress-bar" id="toastProgressBar"></div>
     </div>
     <script src="script.js"></script>
 </body>
